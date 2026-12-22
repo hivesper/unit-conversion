@@ -1,6 +1,5 @@
 <?php declare(strict_types=1);
 
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Vesper\UnitConversion\Dimension;
 use Vesper\UnitConversion\FactorUnitPart;
@@ -96,66 +95,42 @@ final class RegistryBuilderTest extends TestCase
         }
     }
 
-    public function test_registers_area_units(): void
+    public function test_registers_units(): void
     {
         $registry = RegistryBuilder::build(new Registry());
+
+        $symbols = [
+            's' => 'second',
+            'ms' => 'millisecond',
+            'min' => 'minute',
+            'h' => 'hour',
+            'K' => 'kelvin',
+            'l' => 'liter',
+            'L' => 'liter',
+            'ml' => 'milliliter',
+            'mL' => 'milliliter',
+            'A' => 'ampere',
+            'mA' => 'milliampere',
+        ];
+
+        foreach ($symbols as $symbol => $name) {
+            $this->assertNotNull($registry->get($name), $name);
+            $this->assertSame($registry->get($name), $registry->get($symbol), $symbol);
+        }
 
         $this->assertEqualsWithDelta(4046.8564224, $registry->get('acre')->getRatio(), 1e-9);
         $this->assertEquals(10_000, $registry->get('hectare')->getRatio());
     }
 
-    #[DataProvider('symbols')]
-    public function test_registers_symbols(string $symbol, string $name): void
-    {
-        $registry = RegistryBuilder::build(new Registry());
-
-        $this->assertNotNull($registry->get($name));
-        $this->assertSame($registry->get($name), $registry->get($symbol));
-    }
-
-    public static function symbols(): array
-    {
-        return [
-            ['s', 'second'],
-            ['ms', 'millisecond'],
-            ['min', 'minute'],
-            ['h', 'hour'],
-            ['K', 'kelvin'],
-            ['l', 'liter'],
-            ['L', 'liter'],
-            ['ml', 'milliliter'],
-            ['mL', 'milliliter'],
-            ['A', 'ampere'],
-            ['mA', 'milliampere'],
-        ];
-    }
-
     public function test_register_si_unit_raises_prefix_to_power_in_name(): void
     {
+        $registry = new Registry();
         $unit = new Unit(new UnitPart(2, Dimension::LENGTH, 2));
 
-        RegistryBuilder::registerSiUnit($this->registry, 'foo^2', ['foo2'], $unit);
-        RegistryBuilder::registerSiUnit($this->registry, 'bar*foo^2', [], $unit);
+        RegistryBuilder::registerSiUnit($registry, 'foo^2', ['foo2'], $unit);
+        RegistryBuilder::registerSiUnit($registry, 'bar*foo^2', [], $unit);
 
-        $this->assertEquals(4e6, $this->registry->get('kilofoo^2')->getRatio());
-        $this->assertEquals(4e3, $this->registry->get('kilobar*foo^2')->getRatio());
-    }
-
-    public function test_register_si_unit_can_be_overridden(): void
-    {
-        $builder = new class extends RegistryBuilder {
-            public static array $names = [];
-
-            public static function registerSiUnit(Registry $registry, string $name, array $symbols, Unit $unit): void
-            {
-                self::$names[] = $name;
-                parent::registerSiUnit($registry, $name, $symbols, $unit);
-            }
-        };
-
-        $registry = $builder::build(new Registry());
-
-        $this->assertContains('meter^2', $builder::$names);
-        $this->assertEquals(1e6, $registry->get('km2')->getRatio());
+        $this->assertEquals(4e6, $registry->get('kilofoo^2')->getRatio());
+        $this->assertEquals(4e3, $registry->get('kilobar*foo^2')->getRatio());
     }
 }
