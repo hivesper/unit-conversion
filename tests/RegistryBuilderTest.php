@@ -95,6 +95,14 @@ final class RegistryBuilderTest extends TestCase
         }
     }
 
+    public function test_registers_area_units(): void
+    {
+        $registry = RegistryBuilder::build(new Registry());
+
+        $this->assertEqualsWithDelta(4046.8564224, $registry->get('acre')->getRatio(), 1e-9);
+        $this->assertEquals(10_000, $registry->get('hectare')->getRatio());
+    }
+
     public function test_register_si_unit_raises_prefix_to_power_in_name(): void
     {
         $unit = new Unit(new UnitPart(2, Dimension::LENGTH, 2));

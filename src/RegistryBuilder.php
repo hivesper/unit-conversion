@@ -106,7 +106,7 @@ class RegistryBuilder
         $registry->register('mil^2', new Unit(new UnitPart(sqrt(6.4516e-10), Dimension::LENGTH, 2)));
         $registry->alias('mil^2', ['mil2']);
 
-        $registry->register('acre', new Unit(new UnitPart(sqrt(63.63), Dimension::LENGTH, 2)));
+        $registry->register('acre', new Unit(new UnitPart(sqrt(4046.8564224), Dimension::LENGTH, 2)));
 
         $registry->register('hectare', new Unit(new UnitPart(100, Dimension::LENGTH, 2)));
     }
