@@ -72,4 +72,55 @@ final class RegistryBuilderTest extends TestCase
             $this->assertTrue($gram === $gr);
         }
     }
+
+    public function test_registers_powers_of_units(): void
+    {
+        $registry = RegistryBuilder::build(new Registry());
+
+        foreach ([2, 3] as $power) {
+            $this->assertSame($registry->get("meter^$power"), $registry->get("m$power"));
+
+            foreach (RegistryBuilder::$siPrefixes as $prefix) {
+                $unit = $registry->get("{$prefix['name']}meter^$power");
+
+                $this->assertNotNull($unit);
+                $this->assertSame($unit, $registry->get("{$prefix['short_name']}m$power"));
+                $this->assertEqualsWithDelta(1, $unit->getRatio() / (10 ** $prefix['factor']) ** $power, 1e-9);
+            }
+        }
+
+        foreach (['inch' => 'in', 'foot' => 'ft', 'yard' => 'yd', 'mile' => 'mi', 'rod' => 'rd', 'chain' => 'ch', 'mil' => 'mil'] as $name => $symbol) {
+            $this->assertNotNull($registry->get("$name^2"));
+            $this->assertSame($registry->get("$name^2"), $registry->get("{$symbol}2"));
+        }
+    }
+
+    public function test_register_si_unit_raises_prefix_to_power_in_name(): void
+    {
+        $unit = new Unit(new UnitPart(2, Dimension::LENGTH, 2));
+
+        RegistryBuilder::registerSiUnit($this->registry, 'foo^2', ['foo2'], $unit);
+        RegistryBuilder::registerSiUnit($this->registry, 'bar*foo^2', [], $unit);
+
+        $this->assertEquals(4e6, $this->registry->get('kilofoo^2')->getRatio());
+        $this->assertEquals(4e3, $this->registry->get('kilobar*foo^2')->getRatio());
+    }
+
+    public function test_register_si_unit_can_be_overridden(): void
+    {
+        $builder = new class extends RegistryBuilder {
+            public static array $names = [];
+
+            public static function registerSiUnit(Registry $registry, string $name, array $symbols, Unit $unit): void
+            {
+                self::$names[] = $name;
+                parent::registerSiUnit($registry, $name, $symbols, $unit);
+            }
+        };
+
+        $registry = $builder::build(new Registry());
+
+        $this->assertContains('meter^2', $builder::$names);
+        $this->assertEquals(1e6, $registry->get('km2')->getRatio());
+    }
 }

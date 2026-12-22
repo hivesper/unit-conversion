@@ -51,8 +51,13 @@ class RegistryBuilder
         return $registry;
     }
 
+    /**
+     * A name with a power also raises the prefix to that power: 1 kilometer^2 = (10^3)^2 meter^2
+     */
     public static function registerSiUnit(Registry $registry, string $name, array $symbols, Unit $unit): void
     {
+        $power = preg_match('/^[^*\/^]+\^(-?\d+)$/', $name, $matches) ? (int)$matches[1] : 1;
+
         $registry->register($name, $unit);
 
         if ($symbols) {
@@ -62,7 +67,7 @@ class RegistryBuilder
         foreach (static::$siPrefixes as $prefix) {
             $prefixedName = "{$prefix['name']}$name";
             $registry->register($prefixedName, new Unit(
-                new FactorUnitPart(10 ** $prefix['factor']),
+                new FactorUnitPart(10 ** ($prefix['factor'] * $power)),
                 ...$unit->getParts()
             ));
 

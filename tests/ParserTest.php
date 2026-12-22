@@ -88,7 +88,7 @@ final class ParserTest extends TestCase
         [$k, $m3] = $result->getParts();
 
         $this->assertNull($k->getDimension());
-        $this->assertEquals(1000, $k->getRatio());
+        $this->assertEquals(1e9, $k->getRatio());
         $this->assertEquals(1, $k->getPower());
 
         $this->assertEquals(Dimension::LENGTH, $m3->getDimension());
