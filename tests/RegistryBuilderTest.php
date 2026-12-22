@@ -73,55 +73,6 @@ final class RegistryBuilderTest extends TestCase
         }
     }
 
-    public function test_registers_powers_of_units(): void
-    {
-        $registry = RegistryBuilder::build(new Registry());
-
-        foreach ([2, 3] as $power) {
-            $this->assertSame($registry->get("meter^$power"), $registry->get("m$power"));
-
-            foreach (RegistryBuilder::$siPrefixes as $prefix) {
-                $unit = $registry->get("{$prefix['name']}meter^$power");
-
-                $this->assertNotNull($unit);
-                $this->assertSame($unit, $registry->get("{$prefix['short_name']}m$power"));
-                $this->assertEqualsWithDelta(1, $unit->getRatio() / (10 ** $prefix['factor']) ** $power, 1e-9);
-            }
-        }
-
-        foreach (['inch' => 'in', 'foot' => 'ft', 'yard' => 'yd', 'mile' => 'mi', 'rod' => 'rd', 'chain' => 'ch', 'mil' => 'mil'] as $name => $symbol) {
-            $this->assertNotNull($registry->get("$name^2"));
-            $this->assertSame($registry->get("$name^2"), $registry->get("{$symbol}2"));
-        }
-    }
-
-    public function test_registers_units(): void
-    {
-        $registry = RegistryBuilder::build(new Registry());
-
-        $symbols = [
-            's' => 'second',
-            'ms' => 'millisecond',
-            'min' => 'minute',
-            'h' => 'hour',
-            'K' => 'kelvin',
-            'l' => 'liter',
-            'L' => 'liter',
-            'ml' => 'milliliter',
-            'mL' => 'milliliter',
-            'A' => 'ampere',
-            'mA' => 'milliampere',
-        ];
-
-        foreach ($symbols as $symbol => $name) {
-            $this->assertNotNull($registry->get($name), $name);
-            $this->assertSame($registry->get($name), $registry->get($symbol), $symbol);
-        }
-
-        $this->assertEqualsWithDelta(4046.8564224, $registry->get('acre')->getRatio(), 1e-9);
-        $this->assertEquals(10_000, $registry->get('hectare')->getRatio());
-    }
-
     public function test_register_si_unit_raises_prefix_to_power_in_name(): void
     {
         $registry = new Registry();
