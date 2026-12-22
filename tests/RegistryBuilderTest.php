@@ -1,5 +1,6 @@
 <?php declare(strict_types=1);
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Vesper\UnitConversion\Dimension;
 use Vesper\UnitConversion\FactorUnitPart;
@@ -101,6 +102,32 @@ final class RegistryBuilderTest extends TestCase
 
         $this->assertEqualsWithDelta(4046.8564224, $registry->get('acre')->getRatio(), 1e-9);
         $this->assertEquals(10_000, $registry->get('hectare')->getRatio());
+    }
+
+    #[DataProvider('symbols')]
+    public function test_registers_symbols(string $symbol, string $name): void
+    {
+        $registry = RegistryBuilder::build(new Registry());
+
+        $this->assertNotNull($registry->get($name));
+        $this->assertSame($registry->get($name), $registry->get($symbol));
+    }
+
+    public static function symbols(): array
+    {
+        return [
+            ['s', 'second'],
+            ['ms', 'millisecond'],
+            ['min', 'minute'],
+            ['h', 'hour'],
+            ['K', 'kelvin'],
+            ['l', 'liter'],
+            ['L', 'liter'],
+            ['ml', 'milliliter'],
+            ['mL', 'milliliter'],
+            ['A', 'ampere'],
+            ['mA', 'milliampere'],
+        ];
     }
 
     public function test_register_si_unit_raises_prefix_to_power_in_name(): void

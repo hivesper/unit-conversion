@@ -47,6 +47,7 @@ class RegistryBuilder
         static::initForce($registry);
         static::initLuminousIntensity($registry);
         static::amountOfSubstance($registry);
+        static::initCurrent($registry);
 
         return $registry;
     }
@@ -222,9 +223,17 @@ class RegistryBuilder
 
     protected static function initTime(Registry $registry): void
     {
-        $registry->register('second', new Unit(new UnitPart(1, Dimension::TIME, 1)));
+        static::registerSiUnit(
+            $registry,
+            'second',
+            ['s'],
+            new Unit(new UnitPart(1, Dimension::TIME, 1))
+        );
+
         $registry->register('minute', new Unit(new UnitPart(60, Dimension::TIME, 1)));
+        $registry->alias('minute', ['min']);
         $registry->register('hour', new Unit(new UnitPart(3600, Dimension::TIME, 1)));
+        $registry->alias('hour', ['h']);
         $registry->register('day', new Unit(new UnitPart(86400, Dimension::TIME, 1)));
     }
 
@@ -237,13 +246,19 @@ class RegistryBuilder
             new Unit(new UnitPart(1, Dimension::LENGTH, 3))
         );
 
-        $registry->register('liter', new Unit(new UnitPart(0.1, Dimension::LENGTH, 3)));
-        $registry->alias('liter', ['l', 'litre']);
+        static::registerSiUnit(
+            $registry,
+            'liter',
+            ['l', 'L'],
+            new Unit(new UnitPart(0.1, Dimension::LENGTH, 3))
+        );
+        $registry->alias('liter', ['litre']);
     }
 
     protected static function initTemperature(Registry $registry): void
     {
         $registry->register('kelvin', new Unit(new UnitPart(1, Dimension::TEMPERATURE, 1)));
+        $registry->alias('kelvin', ['K']);
         $registry->register('celsius', new Unit(new UnitPart(1, Dimension::TEMPERATURE, 1, 273.15)));
         $registry->register('fahrenheit', new Unit(new UnitPart(5 / 9, Dimension::TEMPERATURE, 1, 459.67)));
     }
@@ -479,6 +494,16 @@ class RegistryBuilder
             'mole',
             ['mol'],
             new Unit(new UnitPart(1, Dimension::AMOUNT_OF_SUBSTANCE, 1))
+        );
+    }
+
+    protected static function initCurrent(Registry $registry): void
+    {
+        static::registerSiUnit(
+            $registry,
+            'ampere',
+            ['A'],
+            new Unit(new UnitPart(1, Dimension::CURRENT, 1))
         );
     }
 }
